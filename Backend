@@ -1,0 +1,50 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// MongoDB connect
+mongoose.connect("mongodb://127.0.0.1:27017/ourpet");
+
+const Enquiry = mongoose.model("Enquiry", {
+  name: String,
+  phone: String,
+  city: String,
+  message: String,
+  createdAt: { type: Date, default: Date.now }
+});
+
+// 🔹 Save enquiry
+app.post("/api/enquiry", async (req, res) => {
+  const newEnquiry = new Enquiry(req.body);
+  await newEnquiry.save();
+  res.send({ success: true });
+});
+
+// 🔹 Get enquiries (admin)
+app.get("/api/enquiry", async (req, res) => {
+  const data = await Enquiry.find().sort({ createdAt: -1 });
+  res.send(data);
+});
+
+// 🔹 Delete enquiry
+app.delete("/api/enquiry/:id", async (req, res) => {
+  await Enquiry.findByIdAndDelete(req.params.id);
+  res.send({ success: true });
+});
+
+// 🔹 Admin login
+app.post("/api/login", (req, res) => {
+  const { username, password } = req.body;
+
+  if (username === "sparsh289" && password === "Lucifer@2003") {
+    res.send({ success: true });
+  } else {
+    res.status(401).send({ success: false });
+  }
+});
+
+app.listen(5000, () => console.log("Backend running on port 5000"));
